@@ -391,11 +391,11 @@ export default function Portfolio() {
           </span>
 
           <h1 id="ep-title">
-            Client Projects.
-            <br />
-            Digital Expertise.
-            <br />
-            International Experience.
+            <span>Client Projects.</span>
+
+            <span>Digital Expertise.</span>
+
+            <span>International Experience.</span>
           </h1>
 
           <div className="ep-hero-grid">

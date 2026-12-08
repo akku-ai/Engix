@@ -11,44 +11,59 @@ const navLinks = [
   { label: 'Contact', path: '/contact' },
 ];
 
+/* ENGIX wordmark, drawn as SVG so it stays sharp at every size */
+function EngixLogo() {
+  return (
+    <svg
+      className="engix-wordmark"
+      viewBox="210 284 1180 232"
+      role="img"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g fill="currentColor">
+        {/* E */}
+        <path d="M220 294H421V333H260V377H406V416H260V466H421V505H220Z" />
+        {/* N */}
+        <path d="M478 294H521L639 428V294H682V505H639L521 373V505H478Z" />
+        {/* G */}
+        <path d="M788 294H965V335H802Q779 335 779 358V441Q779 465 802 465H924V424H882V384H965V485Q965 505 945 505H788Q738 505 738 455V344Q738 294 788 294Z" />
+        {/* I */}
+        <path d="M1022 294H1062V505H1022Z" />
+      </g>
+      {/* X */}
+      <path
+        className="engix-wordmark-x"
+        d="M1119 294H1189L1249 361L1309 294H1379L1284 400L1379 505H1309L1249 438L1189 505H1119L1214 400Z"
+      />
+    </svg>
+  );
+}
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 10);
 
     handleScroll();
-    window.addEventListener('scroll', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 900) {
-        setOpen(false);
-      }
+      if (window.innerWidth > 900) setOpen(false);
     };
 
     window.addEventListener('resize', handleResize);
-
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   return (
     <>
-      <header
-        className={`engix-navbar ${
-          scrolled ? 'engix-navbar-scrolled' : ''
-        }`}
-      >
+      <header className={`engix-navbar ${scrolled ? 'engix-navbar-scrolled' : ''}`}>
         <div className="engix-navbar-container">
           <Link
             to="/"
@@ -56,28 +71,17 @@ export default function Navbar() {
             onClick={() => setOpen(false)}
             aria-label="Engix Home"
           >
-            <span className="engix-navbar-logo-icon">
-              <img
-                src="/logo.png"
-                alt="Engix"
-                className="engix-navbar-logo-image"
-              />
-            </span>
-
-            <strong className="engix-navbar-logo-name">
-              Engix
-            </strong>
+            <EngixLogo />
           </Link>
 
-          <nav className="engix-navbar-desktop">
+          <nav className="engix-navbar-desktop" aria-label="Main navigation">
             {navLinks.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
+                end={item.path === '/'}
                 className={({ isActive }) =>
-                  isActive
-                    ? 'engix-navbar-link active'
-                    : 'engix-navbar-link'
+                  isActive ? 'engix-navbar-link active' : 'engix-navbar-link'
                 }
               >
                 {item.label}
@@ -86,11 +90,9 @@ export default function Navbar() {
           </nav>
 
           <div className="engix-navbar-actions">
-            <Link
-              to="/contact"
-              className="engix-navbar-contact"
-            >
+            <Link to="/contact" className="engix-navbar-contact">
               Contact Us
+              <ArrowUpRight size={16} />
             </Link>
 
             <button
@@ -100,25 +102,19 @@ export default function Navbar() {
               aria-label="Toggle navigation"
               aria-expanded={open}
             >
-              {open ? (
-                <X size={29} strokeWidth={1.8} />
-              ) : (
-                <Menu size={29} strokeWidth={1.8} />
-              )}
+              {open ? <X size={24} strokeWidth={1.8} /> : <Menu size={24} strokeWidth={1.8} />}
             </button>
           </div>
         </div>
 
-        <div
-          className={`engix-mobile-navigation ${
-            open ? 'engix-mobile-navigation-open' : ''
-          }`}
-        >
+        <div className={`engix-mobile-navigation ${open ? 'engix-mobile-navigation-open' : ''}`}>
           <div className="engix-mobile-navigation-inner">
-            {navLinks.map((item) => (
+            {navLinks.map((item, i) => (
               <NavLink
                 key={item.path}
                 to={item.path}
+                end={item.path === '/'}
+                style={{ '--i': i }}
                 className={({ isActive }) =>
                   isActive
                     ? 'engix-mobile-navigation-link active'
@@ -127,7 +123,7 @@ export default function Navbar() {
                 onClick={() => setOpen(false)}
               >
                 <span>{item.label}</span>
-                <ArrowUpRight size={23} strokeWidth={1.7} />
+                <ArrowUpRight size={20} strokeWidth={1.7} />
               </NavLink>
             ))}
 
@@ -137,7 +133,7 @@ export default function Navbar() {
               onClick={() => setOpen(false)}
             >
               <span>Start a conversation</span>
-              <ArrowUpRight size={23} strokeWidth={1.7} />
+              <ArrowUpRight size={20} strokeWidth={1.7} />
             </Link>
           </div>
         </div>
@@ -145,40 +141,38 @@ export default function Navbar() {
 
       <style>{`
         .engix-navbar {
-          --nav-ink: #111318;
-          --nav-muted: #565c63;
-          --nav-line: #dedfe2;
-          --nav-yellow: #fff14f;
-          --nav-green: #dff5df;
+          --nav-ink: #1a1e26;
+          --nav-muted: #536174;
+          --nav-line: #dce4ed;
+          --nav-blue: #1767b8;
+          --nav-logo-blue: #2183e3;
+          --nav-tint: #e7f1fd;
+          --nav-ease: cubic-bezier(.16, 1, .3, 1);
 
           position: sticky;
           top: 0;
           z-index: 1000;
           width: 100%;
-          font-family: inherit;
-          background: #ffffff;
+          font: 400 1rem/1.6 system-ui, sans-serif;
+          background: #fff;
           border-bottom: 1px solid var(--nav-line);
-          transition:
-            background .2s ease,
-            box-shadow .2s ease;
+          transition: background .2s, box-shadow .2s;
         }
 
         .engix-navbar *,
         .engix-navbar *::before,
-        .engix-navbar *::after {
-          box-sizing: border-box;
-        }
+        .engix-navbar *::after { box-sizing: border-box; }
 
         .engix-navbar.engix-navbar-scrolled {
-          background: rgba(255, 255, 255, .97);
+          background: rgba(255, 255, 255, .9);
           backdrop-filter: blur(16px);
           -webkit-backdrop-filter: blur(16px);
-          box-shadow: 0 6px 22px rgba(17, 19, 24, .06);
+          box-shadow: 0 10px 30px -18px #275a8a55;
         }
 
         .engix-navbar .engix-navbar-container {
-          width: min(1260px, calc(100% - 56px));
-          min-height: 78px;
+          width: min(1152px, calc(100% - 48px));
+          min-height: 74px;
           margin: 0 auto;
           display: grid;
           grid-template-columns: auto minmax(0, 1fr) auto;
@@ -186,54 +180,42 @@ export default function Navbar() {
           gap: clamp(18px, 2.5vw, 34px);
         }
 
+        /* Logo */
+
         .engix-navbar .engix-navbar-logo {
           display: inline-flex;
           align-items: center;
-          gap: 10px;
-          width: max-content;
           color: var(--nav-ink);
           text-decoration: none;
-          white-space: nowrap;
+          border-radius: 6px;
         }
 
-        .engix-navbar .engix-navbar-logo-icon {
-          width: 46px;
-          height: 46px;
-          flex: 0 0 46px;
-          display: grid;
-          place-items: center;
-          margin: 0;
-          padding: 0;
-          overflow: hidden;
-          background: transparent;
-          border: 0;
-        }
-
-        .engix-navbar .engix-navbar-logo-image {
+        .engix-navbar .engix-wordmark {
           display: block;
-          width: 100%;
-          height: 100%;
-          margin: 0;
-          padding: 0;
-          object-fit: contain;
-          object-position: center;
+          height: 26px;
+          width: auto;
         }
 
-        .engix-navbar .engix-navbar-logo-name {
-          margin: 0;
-          padding: 0;
-          color: var(--nav-ink);
-          font-size: 27px;
-          font-weight: 750;
-          line-height: 1.1;
-          letter-spacing: -.035em;
+        .engix-navbar .engix-wordmark-x {
+          fill: var(--nav-logo-blue);
+          transform-box: fill-box;
+          transform-origin: center;
+          transition: transform .5s var(--nav-ease);
         }
+
+        @media (hover: hover) {
+          .engix-navbar .engix-navbar-logo:hover .engix-wordmark-x {
+            transform: rotate(90deg);
+          }
+        }
+
+        /* Desktop links */
 
         .engix-navbar .engix-navbar-desktop {
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: clamp(12px, 1.6vw, 24px);
+          gap: clamp(4px, 1vw, 12px);
           min-width: 0;
         }
 
@@ -241,143 +223,122 @@ export default function Navbar() {
           position: relative;
           display: inline-flex;
           align-items: center;
-          min-height: 44px;
-          padding: 10px 8px;
+          min-height: 40px;
+          padding: 8px 13px;
           color: var(--nav-muted);
           text-decoration: none;
           white-space: nowrap;
-          font-size: 16px;
-          font-weight: 600;
-          line-height: 1.5;
-          border-radius: 5px;
-          transition:
-            color .2s ease,
-            background .2s ease;
+          font-size: .94rem;
+          font-weight: 620;
+          border-radius: 99px;
+          transition: color .2s, background .2s;
         }
 
         .engix-navbar .engix-navbar-link:hover {
           color: var(--nav-ink);
-          background: #f3faf1;
+          background: #f3f6fa;
         }
 
         .engix-navbar .engix-navbar-link.active {
-          color: var(--nav-ink);
-          background: var(--nav-green);
+          color: var(--nav-blue);
+          background: var(--nav-tint);
         }
 
         .engix-navbar .engix-navbar-link.active::after {
           content: '';
           position: absolute;
-          left: 8px;
-          right: 8px;
+          left: 50%;
           bottom: 4px;
-          height: 2px;
-          border-radius: 2px;
-          background: #66845b;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: var(--nav-logo-blue);
+          transform: translateX(-50%);
         }
+
+        /* Actions */
 
         .engix-navbar .engix-navbar-actions {
           display: flex;
           align-items: center;
           justify-self: end;
-          gap: 12px;
+          gap: 10px;
         }
 
         .engix-navbar .engix-navbar-contact {
           display: inline-flex;
           align-items: center;
-          justify-content: center;
-          min-height: 46px;
-          padding: 10px 20px;
-          border: 1px solid var(--nav-ink);
-          border-radius: 6px;
-          background: var(--nav-ink);
-          color: #ffffff;
+          gap: 7px;
+          min-height: 42px;
+          padding: 9px 16px;
+          border-radius: 10px;
+          background: var(--nav-blue);
+          color: #fff;
           text-decoration: none;
           white-space: nowrap;
-          font-size: 16px;
-          font-weight: 650;
-          line-height: 1.5;
-          transition:
-            background .2s ease,
-            color .2s ease;
+          font-size: .92rem;
+          font-weight: 680;
+          transition: transform .2s, box-shadow .2s, background .2s;
         }
 
-        .engix-navbar .engix-navbar-contact:hover {
-          background: var(--nav-yellow);
-          color: var(--nav-ink);
+        @media (hover: hover) {
+          .engix-navbar .engix-navbar-contact:hover {
+            background: #145fae;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px #1767b833;
+          }
         }
 
         .engix-navbar .engix-navbar-mobile-button {
           display: none;
-          width: 46px;
-          height: 46px;
+          width: 44px;
+          height: 44px;
           padding: 0;
           border: 1px solid var(--nav-line);
-          border-radius: 6px;
-          background: #f3faf1;
+          border-radius: 12px;
+          background: #fff;
           color: var(--nav-ink);
           cursor: pointer;
         }
 
-        .engix-navbar .engix-navbar-mobile-button:hover {
-          background: var(--nav-green);
+        .engix-navbar .engix-navbar-mobile-button[aria-expanded="true"] {
+          background: var(--nav-tint);
+          color: var(--nav-blue);
+          border-color: #bdd3e8;
         }
 
-        .engix-navbar .engix-mobile-navigation {
-          display: none;
-        }
+        .engix-navbar .engix-mobile-navigation { display: none; }
 
         .engix-navbar a:focus-visible,
         .engix-navbar button:focus-visible {
-          outline: 3px solid #66845b;
+          outline: 3px solid #4099f2;
           outline-offset: 3px;
         }
 
-        .engix-navbar svg {
-          flex-shrink: 0;
-        }
+        .engix-navbar svg { flex-shrink: 0; }
 
         @media (min-width: 901px) and (max-width: 1050px) {
-          .engix-navbar .engix-navbar-container {
-            gap: 14px;
-          }
-
-          .engix-navbar .engix-navbar-desktop {
-            gap: 6px;
-          }
-
-          .engix-navbar .engix-navbar-link {
-            padding-inline: 6px;
-          }
-
-          .engix-navbar .engix-navbar-contact {
-            padding-inline: 14px;
-          }
+          .engix-navbar .engix-navbar-container { gap: 14px; }
+          .engix-navbar .engix-navbar-desktop { gap: 2px; }
+          .engix-navbar .engix-navbar-link { padding-inline: 9px; }
+          .engix-navbar .engix-navbar-contact { padding-inline: 12px; }
+          .engix-navbar .engix-wordmark { height: 22px; }
         }
+
+        /* Mobile */
 
         @media (max-width: 900px) {
           .engix-navbar .engix-navbar-container {
             width: calc(100% - 40px);
-            min-height: 72px;
+            min-height: 66px;
             grid-template-columns: minmax(0, 1fr) auto;
             gap: 16px;
           }
 
           .engix-navbar .engix-navbar-desktop,
-          .engix-navbar .engix-navbar-contact {
-            display: none;
-          }
+          .engix-navbar .engix-navbar-contact { display: none; }
 
-          .engix-navbar .engix-navbar-logo-icon {
-            width: 43px;
-            height: 43px;
-            flex-basis: 43px;
-          }
-
-          .engix-navbar .engix-navbar-logo-name {
-            font-size: 25px;
-          }
+          .engix-navbar .engix-wordmark { height: 23px; }
 
           .engix-navbar .engix-navbar-mobile-button {
             display: grid;
@@ -390,23 +351,19 @@ export default function Navbar() {
             overflow: hidden;
             opacity: 0;
             visibility: hidden;
-            background: #ffffff;
+            background: #fff;
             border-top: 1px solid transparent;
-            transition:
-              max-height .3s ease,
-              opacity .2s ease,
-              visibility .2s ease;
+            transition: max-height .35s var(--nav-ease), opacity .2s, visibility .2s;
           }
 
           .engix-navbar .engix-mobile-navigation-open {
-            max-height: calc(100vh - 73px);
-            max-height: calc(100dvh - 73px);
+            max-height: calc(100dvh - 67px);
             overflow-y: auto;
             overscroll-behavior: contain;
             opacity: 1;
             visibility: visible;
             border-color: var(--nav-line);
-            box-shadow: 0 12px 22px rgba(17, 19, 24, .06);
+            box-shadow: 0 18px 30px -20px #275a8a55;
           }
 
           .engix-navbar .engix-mobile-navigation-inner {
@@ -420,24 +377,29 @@ export default function Navbar() {
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            min-height: 54px;
+            min-height: 52px;
             padding: 12px;
             color: var(--nav-ink);
             text-decoration: none;
             border-bottom: 1px solid var(--nav-line);
-            font-size: 17px;
-            font-weight: 600;
-            line-height: 1.5;
-            overflow-wrap: anywhere;
+            font-size: 1.02rem;
+            font-weight: 620;
           }
 
-          .engix-navbar .engix-mobile-navigation-link:hover {
-            background: #f3faf1;
+          .engix-navbar .engix-mobile-navigation-open .engix-mobile-navigation-link {
+            animation: engix-nav-in .45s var(--nav-ease) both;
+            animation-delay: calc(var(--i) * 40ms);
           }
+
+          .engix-navbar .engix-mobile-navigation-link svg { color: var(--nav-muted); }
 
           .engix-navbar .engix-mobile-navigation-link.active {
-            background: var(--nav-green);
+            color: var(--nav-blue);
+            background: var(--nav-tint);
+            box-shadow: inset 3px 0 currentColor;
           }
+
+          .engix-navbar .engix-mobile-navigation-link.active svg { color: var(--nav-blue); }
 
           .engix-navbar .engix-mobile-contact {
             display: flex;
@@ -447,62 +409,33 @@ export default function Navbar() {
             min-height: 50px;
             margin-top: 16px;
             padding: 12px 16px;
-            background: var(--nav-yellow);
-            color: var(--nav-ink);
-            border: 1px solid var(--nav-yellow);
-            border-radius: 6px;
+            background: var(--nav-blue);
+            color: #fff;
+            border-radius: 10px;
             text-decoration: none;
-            font-size: 16px;
-            font-weight: 650;
-            line-height: 1.5;
-          }
-
-          .engix-navbar .engix-mobile-contact:hover {
-            background: #fff9ce;
+            font-weight: 680;
           }
         }
 
         @media (max-width: 540px) {
           .engix-navbar .engix-navbar-container,
-          .engix-navbar .engix-mobile-navigation-inner {
-            width: calc(100% - 32px);
-          }
+          .engix-navbar .engix-mobile-navigation-inner { width: calc(100% - 32px); }
 
-          .engix-navbar .engix-navbar-container {
-            min-height: 68px;
-          }
+          .engix-navbar .engix-navbar-container { min-height: 62px; }
+          .engix-navbar .engix-wordmark { height: 21px; }
+          .engix-navbar .engix-mobile-navigation-open { max-height: calc(100dvh - 63px); }
+        }
 
-          .engix-navbar .engix-navbar-logo {
-            gap: 8px;
-          }
-
-          .engix-navbar .engix-navbar-logo-icon {
-            width: 40px;
-            height: 40px;
-            flex-basis: 40px;
-          }
-
-          .engix-navbar .engix-navbar-logo-name {
-            font-size: 24px;
-          }
-
-          .engix-navbar .engix-navbar-mobile-button {
-            width: 44px;
-            height: 44px;
-          }
-
-          .engix-navbar .engix-mobile-navigation-open {
-            max-height: calc(100vh - 69px);
-            max-height: calc(100dvh - 69px);
-          }
+        @keyframes engix-nav-in {
+          from { opacity: 0; transform: translateY(-6px); }
         }
 
         @media (prefers-reduced-motion: reduce) {
           .engix-navbar,
-          .engix-navbar a,
-          .engix-navbar button,
+          .engix-navbar *,
           .engix-navbar .engix-mobile-navigation {
-            transition: none;
+            transition: none !important;
+            animation: none !important;
           }
         }
       `}</style>
