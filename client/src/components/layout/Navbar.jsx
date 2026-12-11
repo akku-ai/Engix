@@ -1,15 +1,31 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { ArrowUpRight, ChevronDown, LayoutGrid, Megaphone, Menu, X } from 'lucide-react';
+
 
 const navLinks = [
   { label: 'Home', path: '/' },
   { label: 'About Us', path: '/about' },
-  { label: 'Services', path: '/services' },
+  {
+    label: 'Services',
+    path: '/services',
+    children: [
+      { label: 'All Services', path: '/services', icon: LayoutGrid, text: 'Software, AI, web and cloud' },
+      { label: 'Digital Marketing', path: '/digitalmarketing', icon: Megaphone, text: 'SEO, ads, social and content' },
+    ],
+  },
   { label: 'Projects', path: '/portfolio' },
   { label: 'Blog', path: '/blog' },
   { label: 'Contact', path: '/contact' },
 ];
+
+/* Flat list for the mobile menu: each parent followed by its sub-pages */
+const mobileItems = navLinks.flatMap((item) => [
+  item,
+  ...(item.children || [])
+    .filter((child) => child.path !== item.path)
+    .map((child) => ({ ...child, sub: true })),
+]);
 
 /* ENGIX wordmark, drawn as SVG so it stays sharp at every size */
 function EngixLogo() {
@@ -43,6 +59,9 @@ function EngixLogo() {
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const menuRef = useRef(null);
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
@@ -51,6 +70,28 @@ export default function Navbar() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  /* Close the Services dropdown after navigating */
+  useEffect(() => {
+    setMenu(false);
+  }, [location.pathname]);
+
+  /* Close on Escape or when clicking elsewhere */
+  useEffect(() => {
+    if (!menu) return undefined;
+
+    const onKey = (event) => { if (event.key === 'Escape') setMenu(false); };
+    const onDown = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) setMenu(false);
+    };
+
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [menu]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -75,18 +116,74 @@ export default function Navbar() {
           </Link>
 
           <nav className="engix-navbar-desktop" aria-label="Main navigation">
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                end={item.path === '/'}
-                className={({ isActive }) =>
-                  isActive ? 'engix-navbar-link active' : 'engix-navbar-link'
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            {navLinks.map((item) => {
+              if (!item.children) {
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === '/'}
+                    className={({ isActive }) =>
+                      isActive ? 'engix-navbar-link active' : 'engix-navbar-link'
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                );
+              }
+
+              const parentActive =
+                location.pathname === item.path ||
+                location.pathname.startsWith(`${item.path}/`) ||
+                item.children.some((child) => location.pathname.startsWith(child.path));
+
+              return (
+                <div
+                  key={item.path}
+                  ref={menuRef}
+                  className={'engix-nav-item' + (menu ? ' is-open' : '')}
+                  onPointerEnter={(event) => event.pointerType === 'mouse' && setMenu(true)}
+                  onPointerLeave={(event) => event.pointerType === 'mouse' && setMenu(false)}
+                >
+                  <div className={'engix-navbar-link engix-navbar-parent' + (parentActive ? ' active' : '')}>
+                    <Link to={item.path} className="engix-parent-link">{item.label}</Link>
+                    <button
+                      type="button"
+                      className="engix-parent-toggle"
+                      aria-label={`${item.label} menu`}
+                      aria-haspopup="true"
+                      aria-expanded={menu}
+                      onClick={() => setMenu((value) => !value)}
+                    >
+                      <ChevronDown size={15} strokeWidth={2} />
+                    </button>
+                  </div>
+
+                  <ul className="engix-dropdown">
+                    {item.children.map((child) => {
+                      const Icon = child.icon;
+
+                      return (
+                        <li key={child.path}>
+                          <NavLink
+                            to={child.path}
+                            end
+                            className={({ isActive }) => (isActive ? 'active' : undefined)}
+                            onClick={() => setMenu(false)}
+                          >
+                            <span className="engix-dropdown-icon"><Icon size={19} strokeWidth={1.8} /></span>
+                            <span>
+                              <b>{child.label}</b>
+                              <small>{child.text}</small>
+                            </span>
+                          </NavLink>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
           </nav>
 
           <div className="engix-navbar-actions">
@@ -109,16 +206,18 @@ export default function Navbar() {
 
         <div className={`engix-mobile-navigation ${open ? 'engix-mobile-navigation-open' : ''}`}>
           <div className="engix-mobile-navigation-inner">
-            {navLinks.map((item, i) => (
+            {mobileItems.map((item, i) => (
               <NavLink
-                key={item.path}
+                key={item.path + item.label}
                 to={item.path}
-                end={item.path === '/'}
+                end={item.path === '/' || item.sub}
                 style={{ '--i': i }}
                 className={({ isActive }) =>
-                  isActive
-                    ? 'engix-mobile-navigation-link active'
-                    : 'engix-mobile-navigation-link'
+                  [
+                    'engix-mobile-navigation-link',
+                    item.sub ? 'sub' : '',
+                    isActive ? 'active' : '',
+                  ].filter(Boolean).join(' ')
                 }
                 onClick={() => setOpen(false)}
               >
@@ -256,6 +355,107 @@ export default function Navbar() {
           transform: translateX(-50%);
         }
 
+        /* Services dropdown */
+
+        .engix-navbar .engix-nav-item { position: relative; }
+
+        .engix-navbar .engix-navbar-parent { padding: 0; gap: 0; }
+
+        .engix-navbar .engix-parent-link {
+          display: inline-flex;
+          align-items: center;
+          min-height: 40px;
+          padding: 8px 2px 8px 13px;
+          color: inherit;
+          text-decoration: none;
+          border-radius: 99px 0 0 99px;
+        }
+
+        .engix-navbar .engix-parent-toggle {
+          display: grid;
+          place-items: center;
+          min-height: 40px;
+          padding: 0 10px 0 4px;
+          color: inherit;
+          background: none;
+          border: 0;
+          border-radius: 0 99px 99px 0;
+          cursor: pointer;
+        }
+
+        .engix-navbar .engix-parent-toggle svg { transition: transform .3s var(--nav-ease); }
+        .engix-navbar .engix-nav-item.is-open .engix-parent-toggle svg { transform: rotate(180deg); }
+
+        .engix-navbar .engix-dropdown {
+          position: absolute;
+          top: calc(100% + 10px);
+          left: 50%;
+          z-index: 20;
+          width: 310px;
+          margin: 0;
+          padding: 8px;
+          list-style: none;
+          background: #fff;
+          border: 1px solid var(--nav-line);
+          border-radius: 18px;
+          box-shadow: 0 28px 56px -26px #275a8a99;
+          opacity: 0;
+          visibility: hidden;
+          transform: translate(-50%, 8px);
+          transition: opacity .2s, transform .35s var(--nav-ease), visibility .2s;
+        }
+
+        /* Invisible bridge so the menu stays open while the pointer crosses the gap */
+        .engix-navbar .engix-dropdown::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: -14px;
+          height: 14px;
+        }
+
+        .engix-navbar .engix-nav-item.is-open .engix-dropdown {
+          opacity: 1;
+          visibility: visible;
+          transform: translate(-50%, 0);
+        }
+
+        .engix-navbar .engix-dropdown a {
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+          padding: 10px 12px;
+          color: var(--nav-ink);
+          text-decoration: none;
+          border-radius: 12px;
+          transition: background .2s;
+        }
+
+        .engix-navbar .engix-dropdown a:hover { background: #f3f6fa; }
+        .engix-navbar .engix-dropdown a.active { background: var(--nav-tint); }
+
+        .engix-navbar .engix-dropdown-icon {
+          display: grid;
+          place-items: center;
+          flex: none;
+          width: 38px;
+          height: 38px;
+          color: var(--nav-blue);
+          background: var(--nav-tint);
+          border-radius: 11px;
+          transition: background .2s, color .2s, transform .3s var(--nav-ease);
+        }
+
+        .engix-navbar .engix-dropdown a:hover .engix-dropdown-icon {
+          color: #fff;
+          background: var(--nav-blue);
+          transform: rotate(-6deg);
+        }
+
+        .engix-navbar .engix-dropdown b { display: block; font-size: .94rem; line-height: 1.3; }
+        .engix-navbar .engix-dropdown small { display: block; margin-top: 2px; color: var(--nav-muted); font-size: .8rem; line-height: 1.4; }
+
         /* Actions */
 
         .engix-navbar .engix-navbar-actions {
@@ -321,6 +521,8 @@ export default function Navbar() {
           .engix-navbar .engix-navbar-container { gap: 14px; }
           .engix-navbar .engix-navbar-desktop { gap: 2px; }
           .engix-navbar .engix-navbar-link { padding-inline: 9px; }
+          .engix-navbar .engix-parent-link { padding-left: 9px; }
+          .engix-navbar .engix-parent-toggle { padding-right: 7px; }
           .engix-navbar .engix-navbar-contact { padding-inline: 12px; }
           .engix-navbar .engix-wordmark { height: 22px; }
         }
@@ -385,6 +587,17 @@ export default function Navbar() {
             font-size: 1.02rem;
             font-weight: 620;
           }
+
+          .engix-navbar .engix-mobile-navigation-link.sub {
+            position: relative;
+            margin-left: 18px;
+            padding-left: 22px;
+            font-size: .95rem;
+            font-weight: 560;
+            border-left: 2px solid var(--nav-line);
+          }
+
+          .engix-navbar .engix-mobile-navigation-link.sub.active { border-left-color: var(--nav-blue); }
 
           .engix-navbar .engix-mobile-navigation-open .engix-mobile-navigation-link {
             animation: engix-nav-in .45s var(--nav-ease) both;

@@ -1,5 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
-
+import DigitalMarketing from './pages/DigitalMarketing';
 import MainLayout from './layouts/MainLayout';
 import Blog from './pages/Blog';
 import Home from './pages/Home';
@@ -26,6 +26,7 @@ export default function App() {
         <Route path="/blog" element={<Blog />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/digitalmarketing/" element={<DigitalMarketing />} />
       </Route>
       
        <Route path="/solutions" element={<Solutions />}/>

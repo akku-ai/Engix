@@ -718,7 +718,7 @@ export default function Home() {
           <p>Software, AI and digital marketing, planned and delivered together.</p>
           <Action>Talk to Engix</Action>
           <div>
-            <a href="mailto:hello@engix.world">hello@engix.world</a>
+            <a href="mailto:hello@engix.world">akash@engix.world</a>
             <a href="tel:+917355985134">+91 7355985134</a>
           </div>
         </div>
